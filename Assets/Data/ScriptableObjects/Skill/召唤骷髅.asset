@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d3b43da4968d814290b9fd2d23b73e2, type: 3}
+  m_Name: "\u53EC\u5524\u9AB7\u9AC5"
+  m_EditorClassIdentifier: 
+  id: 2001
+  skillName: "\u53EC\u5524\u9AB7\u9AC5"
+  animationTriggerStr: swordAttack
+  learnLevel: 1
+  cooldownTurns: 3
+  remainingTurns: 0
+  actionPointTakes: 3
+  icon: {fileID: 21300000, guid: a24c813fa0b87164aa550e3b3982def7, type: 3}
+  description_Effects: "\u53EC\u5524\u4E00\u4E2A\u9AB7\u9AC5\u534F\u52A9\u4F5C\u6218"
+  description_BG: 
+  summonedUnitCount: 1
+  inheritSummonerLifespan: 1
+  summonArea:
+    effectAnchor: 0
+    maxDistance: 3
+    radius: 1
+  summonedUnitPrefab: {fileID: 2566955074791036316, guid: f6046a9029528994d9d1e0dcba367ea6, type: 3}

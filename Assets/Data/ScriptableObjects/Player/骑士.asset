@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df7bdf2f6b5b2804a91434c548886e7c, type: 3}
+  m_Name: "\u9A91\u58EB"
+  m_EditorClassIdentifier: 
+  serializationData:
+    SerializedFormat: 2
+    SerializedBytes: 
+    ReferencedUnityObjects: []
+    SerializedBytesString: 
+    Prefab: {fileID: 0}
+    PrefabModificationsReferencedUnityObjects: []
+    PrefabModifications: []
+    SerializationNodes: []
+  characterName: "\u9A91\u58EB"
+  portrait: {fileID: 21300000, guid: 03a3b50a3d9596845895aa9ef333aebe, type: 3}
+  bustPortrait: {fileID: 21300000, guid: 454fb391dc3637d4e9816cc2d4a4482d, type: 3}
+  level: 1
+  maxHp: 14
+  hp: 14
+  strength: 8
+  finesse: 8
+  intelligence: 8
+  constitution: 8
+  charisma: 8
+  wits: 8
+  walkSpeed: 2.5
+  runSpeed: 3.5
+  rotateSpeed: 4
+  q: 75
+  r: 27
+  heightOrder: 0
+  attackDistance: 1
+  armorClass: 10
+  initiative: 4
+  actionPoint: 0
+  attackType: 0
+  proficiency: 2

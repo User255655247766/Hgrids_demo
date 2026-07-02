@@ -1,0 +1,187 @@
+A星寻路算法优化方案
+
+public class GridMap : MonoBehaviour
+{
+
+    private void BuildNeighbors()
+    {
+        Dictionary<Vector3Int, GridItem> gridDict = new Dictionary<Vector3Int, GridItem>();
+        foreach (GridItem grid in allGriditems)
+        {
+            Vector3Int key = new Vector3Int(grid.x, grid.y, grid.z);
+            gridDict[key] = grid;
+        }
+
+        Vector3Int[] neighborDirections = new Vector3Int[]
+        {
+            new Vector3Int(1, 0, 0),   // 右
+            new Vector3Int(1, 0, -1),   // 右上
+            new Vector3Int(0, 0, -1),   // 左上
+            new Vector3Int(-1, 0, 0),   // 左
+            new Vector3Int(-1, 0, 1),   // 左下
+            new Vector3Int(0, 0, 1)     // 右下
+        };
+
+
+        foreach (GridItem grid in allGriditems)
+        {
+            grid.neighbors.Clear(); 
+            Vector3Int currentPos = new Vector3Int(grid.x, grid.y, grid.z);
+
+            foreach (Vector3Int dir in neighborDirections)
+            {
+                Vector3Int neighborPos = currentPos + dir;
+                
+                if (gridDict.TryGetValue(neighborPos, out GridItem neighbor))
+                {
+                    grid.neighbors.Add(neighbor.gameObject);
+                }
+            }
+        }
+    }
+    
+    public void GenerateGrid()
+    {
+        BuildNeighbors();
+        
+        Debug.Log($"生成网格完成: {allGriditems.Count}个六边形");
+    }
+}
+foreach (GameObject neighborObj in currentNode.neighbors)
+{
+    GridItem neighbor = neighborObj.GetComponent<GridItem>();
+    
+    // 跳过无效邻居
+    if (neighbor == null || neighbor.isObstacle || closedSet.Contains(neighbor))
+        continue;
+
+    // 计算新代价
+    float newMovementCostToNeighbor = currentNode.G + currentNode.DistanceTo(neighbor);
+    
+    // 如果新路径更短或邻居不在开放集合中
+    if (newMovementCostToNeighbor < neighbor.G || !openSet.Contains(neighbor))
+    {
+        // 更新邻居的代价和父节点
+        neighbor.G = newMovementCostToNeighbor;
+        neighbor.H = neighbor.GridDistanceTo(targetNode);
+        neighbor.parent = currentNode;
+
+        // 如果邻居不在开放集合中，添加它
+        if (!openSet.Contains(neighbor))
+        {
+            openSet.Add(neighbor);
+        }
+    }
+}
+关键点说明
+1.
+​​邻居关系建立​​：
+
+•
+使用网格的整数坐标 (x, y, z) 作为键值
+
+•
+六边形网格有6个邻居方向
+
+•
+通过坐标偏移查找相邻网格
+
+2.
+​​邻居访问​​：
+
+•
+neighbors存储的是相邻网格的 GameObject
+
+•
+通过 GetComponent<GridItem>()获取 GridItem 组件
+
+•
+跳过障碍物和已在关闭集合中的邻居
+
+3.
+​​距离计算​​：
+
+•
+DistanceTo()使用立方体坐标计算网格距离
+
+•
+GridDistanceTo()使用世界坐标计算欧几里得距离
+
+额外优化建议
+1.
+​​缓存组件​​：
+
+可以修改 neighbors直接存储 GridItem而不是 GameObject：
+
+public class GridItem : MonoBehaviour
+{
+    // 改为直接存储 GridItem
+    public List<GridItem> neighbors = new List<GridItem>();
+    
+    // ...
+}
+然后在 A* 算法中直接使用：
+
+foreach (GridItem neighbor in currentNode.neighbors)
+{
+    // 直接使用 neighbor，无需 GetComponent
+    if (neighbor.isObstacle || closedSet.Contains(neighbor))
+        continue;
+    
+    // ...
+}
+1.
+​​使用优先队列​​：
+
+考虑使用堆(Heap)数据结构优化开放集合的查找：
+
+// 实现一个简单的堆结构
+public class GridItemHeap
+{
+    private List<GridItem> items = new List<GridItem>();
+    
+    public void Add(GridItem item)
+    {
+        items.Add(item);
+        // 堆排序逻辑...
+    }
+    
+    public GridItem RemoveFirst()
+    {
+        // 移除并返回最小F值的节点
+        // ...
+    }
+    
+    public bool Contains(GridItem item) => items.Contains(item);
+}
+1.
+​​路径平滑​​：
+
+在找到路径后，可以进行路径平滑处理：
+
+private List<GridItem> SmoothPath(List<GridItem> path)
+{
+    if (path.Count < 3) return path;
+    
+    List<GridItem> smoothedPath = new List<GridItem>();
+    smoothedPath.Add(path[0]);
+    
+    for (int i = 1; i < path.Count - 1; i++)
+    {
+        // 检查是否可以跳过中间节点
+        if (!HasDirectLineOfSight(smoothedPath.Last(), path[i + 1]))
+        {
+            smoothedPath.Add(path[i]);
+        }
+    }
+    
+    smoothedPath.Add(path.Last());
+    return smoothedPath;
+}
+
+private bool HasDirectLineOfSight(GridItem from, GridItem to)
+{
+    // 使用射线检测是否有直接通路
+    // ...
+}
+这样修改后，A* 算法就能正确访问每个网格的邻居节点，实现有效的路径查找。

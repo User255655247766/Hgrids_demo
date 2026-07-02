@@ -1,0 +1,131 @@
+
+改进方案
+// 新增上帝视角控制变量
+private Vector3 focusPoint = Vector3.zero; // 场景中心点
+private float godViewDistance = 30f;       // 摄像机到焦点的距离
+private float godViewYaw = 0f;              // 水平旋转角度
+private float godViewPitch = 49f;           // 垂直旋转角度（初始俯角）
+private const float minPitch = 10f;         // 最小俯角
+private const float maxPitch = 85f;         // 最大俯角
+
+// 替换原有的godViewPos相关逻辑
+private void UpdateGodViewCamera()
+{
+    // 计算摄像机位置
+    Vector3 dir = Quaternion.Euler(godViewPitch, godViewYaw, 0) * Vector3.forward;
+    cameraParent.position = focusPoint - dir * godViewDistance;
+    cameraParent.LookAt(focusPoint);
+}
+
+// 修改输入处理
+private void HandleDrag(Vector2 delta)
+{
+    if (mode != CameraMode.GodView || !isDraging) return;
+    
+    // 旋转控制
+    godViewYaw += delta.x * dragSensitivity;
+    godViewPitch = Mathf.Clamp(godViewPitch - delta.y * dragSensitivity, minPitch, maxPitch);
+    
+    UpdateGodViewCamera();
+}
+
+private void HandleScroll(float scroll)
+{
+    if (mode != CameraMode.GodView || Mathf.Approximately(scroll, 0f)) return;
+    
+    // 距离缩放
+    godViewDistance = Mathf.Clamp(godViewDistance - scroll, minZoom, maxZoom);
+    UpdateGodViewCamera();
+}
+
+// 修改移动逻辑（基于当前视角方向）
+private void MoveForward()
+{
+    if (mode == CameraMode.GodView)
+    {
+        Vector3 forward = cameraParent.forward;
+        forward.y = 0; // 保持水平移动
+        focusPoint += forward.normalized * pSpeed * Time.deltaTime;
+        UpdateGodViewCamera();
+    }
+}
+
+// 其他方向移动类似处理...
+关键改进点说明
+1.
+​​旋转控制系统​​：
+
+•
+添加水平旋转（Yaw）和垂直俯仰（Pitch）控制
+
+•
+通过鼠标拖动实现自然旋转
+
+•
+限制俯仰角度防止视角翻转
+
+2.
+​​距离缩放​​：
+
+•
+使用godViewDistance控制摄像机与焦点的距离
+
+•
+滚轮缩放时调整距离值而非直接修改位置
+
+•
+保持缩放时始终对准焦点
+
+3.
+​​焦点移动​​：
+
+•
+WASD移动时改变焦点位置而非摄像机位置
+
+•
+移动方向基于当前摄像机朝向
+
+•
+保持摄像机始终围绕场景中心
+
+4.
+​​视角重置​​：
+
+private void RestartPos()
+{
+    focusPoint = Vector3.zero;
+    godViewDistance = 30f;
+    godViewYaw = 0f;
+    godViewPitch = 49f;
+    UpdateGodViewCamera();
+}
+使用说明
+1.
+​​旋转​​：按住右键拖动鼠标
+
+2.
+​​缩放​​：使用鼠标滚轮
+
+3.
+​​移动​​：WASD基于当前视角方向移动场景中心
+
+4.
+​​重置​​：按空格键或特定按键恢复初始视角
+
+此方案实现了：
+
+•
+真正的轨道摄像机控制
+
+•
+符合玩家预期的视角操作
+
+•
+平滑的旋转和缩放体验
+
+•
+保持场景焦点始终在画面中心
+
+•
+与《神界原罪2》类似的视角控制系统
+
